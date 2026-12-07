@@ -5,10 +5,14 @@
   const find = id => document.getElementById(id);
   const screens = [...document.querySelectorAll('[data-screen]')];
   const arena = find('arenaCanvas').closest('.arena');
-  const coach = find('coach');
   const actionButton = find('turnAction');
   const turnTitle = find('turnTitle');
   const turnText = find('turnText');
+  const dialog = find('questionPanel');
+  const questionTitle = find('questionTitle');
+  const questionContext = find('questionContext');
+  const cancelQuestion = find('cancelQuestion');
+  const questionAction = find('questionAction');
   const answers = find('answers');
   const feedback = find('feedback');
   const log = find('battleLog');
@@ -39,6 +43,7 @@
       action: 'guard',
       title: 'Defiende a Nimbel',
       button: 'Defender',
+      icon: '⬡',
       effectButton: 'Ver la defensa',
       question: '¿Cómo evaluarías el efecto de la luz?',
       context: 'Un curso quiere saber si la luz cambia el crecimiento de los porotos. ¿Qué condiciones debería comparar?',
@@ -55,6 +60,7 @@
       action: 'skill',
       title: 'Lanza el Destello del sendero',
       button: 'Usar habilidad',
+      icon: '✦',
       effectButton: 'Ver el ataque',
       question: '¿Qué conclusión permiten los datos?',
       context: 'Tras la prueba, las plantas con más luz crecieron 12 cm y las de menos luz, 7 cm.',
@@ -95,6 +101,7 @@
 
   function show(screen) {
     for (const section of screens) section.hidden = section.dataset.screen !== screen;
+    document.body.dataset.screen = screen;
     const home = screen === 'home';
     const done = screen === 'complete';
     routeStep('routeCapture', 'captureProgress', screen === 'capture' || home, screen === 'reveal' || screen === 'battle' || done, ' completada');
@@ -167,11 +174,11 @@
     find('playerEnergy').textContent = 'Energía ' + ally.energy + ' / 3';
   }
 
-  function setAction(label, handler) {
-    actionButton.textContent = label;
+  function setCommand(label, icon, handler) {
+    find('commandIcon').textContent = icon;
+    find('commandName').textContent = label;
     actionButton.onclick = handler;
     actionButton.disabled = false;
-    actionButton.hidden = false;
   }
 
   function renderDecision(retry = false) {
@@ -181,12 +188,11 @@
       ? 'Caelix prepara un golpe de ' + forecast + ' puntos de daño. Acierta una pregunta para activar el escudo.'
       : 'Nimbel tiene energía para usar su habilidad. Acierta otra pregunta para lanzar el Destello del sendero.';
     find('roundLabel').textContent = 'Turno ' + (challenge + 1) + ' de ' + turns.length;
-    coach.hidden = false;
-    answers.replaceChildren();
-    feedback.hidden = true;
+    find('rivalIntent').hidden = false;
+    find('intentName').textContent = engine.intent(battle).name;
     turnTitle.textContent = turn.title;
     turnText.textContent = retry ? 'Puedes volver a intentarlo. ' + lead : lead;
-    setAction(turn.button, showQuestion);
+    setCommand(turn.button, turn.icon, showQuestion);
   }
 
   function startBattle() {
@@ -204,39 +210,54 @@
 
   function showQuestion() {
     const turn = turns[challenge];
-    coach.hidden = true;
+    cancelQuestion.hidden = false;
     feedback.hidden = true;
-    turnTitle.textContent = turn.question;
-    turnText.textContent = turn.context;
+    find('questionOrder').textContent = turn.button + ' · Turno ' + (challenge + 1);
+    questionTitle.textContent = turn.question;
+    questionContext.textContent = turn.context;
+    questionAction.textContent = 'Confirmar respuesta';
+    questionAction.disabled = true;
+
     const options = turn.choices.map((choice, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer';
+      button.setAttribute('aria-pressed', 'false');
+
       const letter = document.createElement('span');
       letter.textContent = 'ABC'[index];
       letter.setAttribute('aria-hidden', 'true');
       button.append(letter, document.createTextNode(choice));
-      button.addEventListener('click', () => selectAnswer(index, options), { once: true });
+      button.addEventListener('click', () => {
+        for (const option of options) option.setAttribute('aria-pressed', String(option === button));
+        questionAction.disabled = false;
+        questionAction.onclick = () => gradeAnswer(index, options);
+      });
       return button;
     });
+
     answers.replaceChildren(...options);
-    actionButton.hidden = true;
-    turnTitle.focus();
+    dialog.showModal();
+    document.body.classList.add('question-active');
+    questionTitle.focus({ preventScroll: true });
     playSound('tap');
   }
 
-  function selectAnswer(index, options) {
+  function gradeAnswer(index, options) {
     const turn = turns[challenge];
     const correct = index === turn.answer;
     for (const option of options) option.disabled = true;
     options[index].dataset.result = correct ? 'correct' : 'incorrect';
-    if (!correct) options[turn.answer].dataset.result = 'correct';
+    options[turn.answer].dataset.result = 'correct';
 
     feedback.dataset.correct = String(correct);
     feedback.textContent = (correct ? turn.success : 'La acción queda sin activar.') + ' ' + turn.explanation;
     feedback.hidden = false;
-    setAction(correct ? turn.effectButton : 'Ver el turno', () => resolveTurn(turn, correct));
-    actionButton.focus();
+    cancelQuestion.hidden = true;
+    questionAction.textContent = correct ? turn.effectButton : 'Ver el turno';
+    questionAction.onclick = () => resolveTurn(turn, correct);
+    feedback.scrollIntoView({ block: 'nearest' });
+    questionAction.focus({ preventScroll: true });
     playSound(correct ? 'success' : 'error');
   }
 
@@ -266,26 +287,26 @@
   async function resolveTurn(turn, correct) {
     if (resolving) return;
     resolving = true;
+    dialog.close();
     actionButton.disabled = true;
-    actionButton.textContent = 'Resolviendo turno…';
-    if (window.innerWidth <= 690) arena.scrollIntoView({ block: 'nearest' });
+    find('commandName').textContent = 'Resolviendo turno…';
+    if (window.innerWidth <= 680) arena.scrollIntoView({ block: 'nearest' });
     const events = engine.act(battle, turn.action, null, { correct });
     for (const event of events) await animateEvent(event);
     resolving = false;
-    answers.replaceChildren();
 
     if (battle.status === 'won') {
       find('roundLabel').textContent = 'Reto completado';
-      feedback.hidden = true;
+      find('rivalIntent').hidden = true;
       turnTitle.textContent = '¡El sello es tuyo!';
       turnText.textContent = 'El Destello del sendero de Nimbel decidió el encuentro.';
-      setAction('Recibir el sello', finish);
+      setCommand('Recibir el sello', '✦', finish);
       playSound('medal');
     } else if (battle.status === 'lost') {
-      feedback.hidden = true;
+      find('rivalIntent').hidden = true;
       turnTitle.textContent = 'Nimbel necesita descansar';
       turnText.textContent = 'Puedes volver a empezar el combate con la vida y energía completas.';
-      setAction('Reintentar el gimnasio', startBattle);
+      setCommand('Reintentar el gimnasio', '↺', startBattle);
     } else {
       if (correct) challenge++;
       renderDecision(!correct);
@@ -318,6 +339,14 @@
   find('orbCode').addEventListener('input', () => {
     find('scanError').textContent = '';
     find('orbCode').removeAttribute('aria-invalid');
+  });
+  cancelQuestion.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => {
+    if (!feedback.hidden) event.preventDefault();
+  });
+  dialog.addEventListener('close', () => {
+    document.body.classList.remove('question-active');
+    if (!resolving) actionButton.focus({ preventScroll: true });
   });
   find('enterGym').addEventListener('click', startBattle);
   find('replay').addEventListener('click', () => {

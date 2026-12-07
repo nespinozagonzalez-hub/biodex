@@ -3,25 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a1715">
+  <meta name="theme-color" content="#173f35">
   <meta name="robots" content="noindex">
   <meta name="description" content="Prueba BioDex de GamiAula. Captura a tu primera bioforma y llévala a un combate que se juega respondiendo preguntas.">
   <title>BioDex para colegios · GamiAula</title>
   <link rel="icon" href="assets/pixel/favicon-32.png" type="image/png">
-  <link rel="preload" href="assets/territories/S01.webp" as="image">
-  <link rel="stylesheet" href="demo.css">
+  <link rel="stylesheet" href="demo.css?v=2">
   <script defer src="motor/roster.js"></script>
   <script defer src="motor/combat.js"></script>
   <script defer src="motor/art.js"></script>
   <script defer src="motor/renderer.js"></script>
-  <script defer src="demo.js"></script>
+  <script defer src="demo.js?v=2"></script>
 </head>
 <body>
-  <div class="shell">
+  <div class="shell field-device">
     <header class="masthead">
       <a class="wordmark" href="./" aria-label="BioDex de GamiAula, inicio">
-        <img src="assets/pixel/favicon-32.png" alt="" width="38" height="38">
-        <span>BioDex <small>GamiAula</small></span>
+        <img src="assets/pixel/favicon-32.png" alt="" width="42" height="42">
+        <span><b>BioDex</b><small>BIONOVA / FIELD-02</small></span>
       </a>
       <nav class="header-links" aria-label="Opciones de la demo">
         <a class="header-control" href="https://biodex-demo-colegios.nico-ergo.chatgpt.site/video/" id="videoLink">Ver video</a>
@@ -32,126 +31,158 @@
     </header>
 
     <main id="mission">
-      <noscript><p class="notice">Activa JavaScript para jugar la demo. También puedes abrir el video desde el menú.</p></noscript>
-      <section class="stage hero" data-screen="home" aria-labelledby="homeTitle">
-        <div class="hero-art" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <p class="eyebrow">BioDex para colegios</p>
-          <h1 id="homeTitle" tabindex="-1">Captura una<br> <em>bioforma.</em></h1>
-          <p class="hero-lede">Llévala al gimnasio y responde preguntas para activar sus movimientos.</p>
-          <div class="actions"><button class="primary" type="button" id="start">Jugar la demo</button></div>
-          <p class="microcopy">Alrededor de 2 minutos · Sin registro</p>
-        </div>
-        <div class="hero-signal" aria-hidden="true">
-          <div class="orb"><i></i><b></b><span></span></div>
-          <span class="field-label"><i></i> Orbe de captura</span>
+      <noscript><p class="notice">Activa JavaScript para jugar. También puedes abrir el video desde el menú.</p></noscript>
+      <section class="stage home" data-screen="home" aria-labelledby="homeTitle">
+        <figure class="display passport-art">
+          <figcaption class="scene-caption"><span>Expedición BioNova</span><span>Bosque Aurora</span></figcaption>
+          <p class="world-title">Un pequeño dispositivo.<br>Un mundo por descubrir.</p>
+          <img class="trainer" src="assets/avatars/aurora.png" width="320" height="320" alt="Aurora, exploradora del Bosque Aurora">
+        </figure>
+        <div class="console-panel screen-copy">
+          <p class="eyebrow">Pasaporte de campo</p>
+          <h1 id="homeTitle" tabindex="-1">Bienvenido a BioNova.</h1>
+          <p class="lede">Prueba BioDex tal como lo juega un estudiante. Captura una bioforma y haz equipo con ella en el gimnasio.</p>
+          <ul class="passport-route">
+            <li><span class="route-icon" aria-hidden="true">◈</span><div><b>Escáner de campo</b><small>Canjea un código y revela tu bioforma.</small></div></li>
+            <li><span class="route-icon" aria-hidden="true">✦</span><div><b>Gimnasio del Umbral</b><small>Responde para defenderte y atacar.</small></div></li>
+          </ul>
+          <button class="primary launch" type="button" id="start">Jugar la demo</button>
+          <p class="microcopy">Sin registro · Alrededor de 2 minutos</p>
         </div>
       </section>
 
       <section class="stage scanner" data-screen="capture" aria-labelledby="captureTitle" hidden>
-        <div class="hero-art" aria-hidden="true"></div>
-        <div class="screen-copy">
-          <p class="eyebrow">Escáner de campo</p>
-          <h1 id="captureTitle" tabindex="-1">Una señal<br> <em>en el bosque.</em></h1>
-          <p>En clase, el docente puede entregar un código de captura al completar una actividad.</p>
+        <div class="display scan-display" aria-hidden="true">
+          <div class="scene-caption"><span>Escáner de campo</span><span>Bosque Aurora</span></div>
+          <div class="scanner-target" id="scanSignal">
+            <div class="target-grid"></div>
+            <img src="assets/bioformas/nimbel.webp" alt="" width="384" height="384">
+            <span class="scan-beam"></span>
+          </div>
+          <span class="screen-status"><i></i> Bioforma detectada</span>
+        </div>
+        <div class="console-panel screen-copy">
+          <p class="eyebrow">Registro de hallazgo</p>
+          <h1 id="captureTitle" tabindex="-1">Un código.<br>Un nuevo hallazgo.</h1>
+          <p class="lede">En clase, el docente puede entregar un código de captura al completar una actividad.</p>
           <form id="scanForm" class="scan-form">
             <label for="orbCode">Código de muestra</label>
-            <div class="scan-controls">
-              <input id="orbCode" name="orb" type="text" value="BIONOVA-DEMO" maxlength="28" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="scanError" required>
-              <button type="submit" class="primary">Escanear orbe</button>
-            </div>
+            <input id="orbCode" name="orb" type="text" value="BIONOVA-DEMO" maxlength="28" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="scanError" required>
             <p class="form-error" id="scanError" role="alert"></p>
+            <button type="submit" class="primary launch">Escanear orbe</button>
           </form>
-        </div>
-        <div class="scan-signal" aria-hidden="true">
-          <div class="orb"><i></i><b></b><span></span></div>
-          <img src="assets/cutouts/B001.png" alt="" class="silhouette">
-          <span class="field-label"><i></i> Bioforma detectada</span>
         </div>
       </section>
 
       <section class="stage reveal" data-screen="reveal" aria-labelledby="revealTitle" hidden>
-        <div class="reveal-copy screen-copy">
+        <div class="display reveal-display" aria-hidden="true">
+          <div class="scene-caption"><span>Archivo de bioformas</span><span>B001 · Aurora</span></div>
+          <div class="reveal-stage">
+            <div class="reveal-sparks" id="sparks"></div>
+            <img src="assets/bioformas/nimbel.webp" alt="" width="384" height="384">
+          </div>
+          <span class="screen-status"><i></i> Añadida a tu colección</span>
+        </div>
+        <div class="console-panel screen-copy">
           <p class="eyebrow">Bioforma capturada</p>
-          <h1 id="revealTitle" tabindex="-1">Nimbel<span>.</span></h1>
-          <p>Su pequeño farol se enciende cuando reconoce a alguien que ha perdido el camino.</p>
+          <h1 id="revealTitle" tabindex="-1">Nimbel</h1>
+          <p class="lede">Su pequeño farol se enciende cuando reconoce a alguien que ha perdido el camino.</p>
           <dl class="specs">
             <div><dt>Tipo</dt><dd>Aurora</dd></div>
             <div><dt>Habilidad</dt><dd>Destello del sendero</dd></div>
           </dl>
-          <button type="button" class="primary" id="enterGym">Entrar al gimnasio</button>
+          <button type="button" class="primary launch" id="enterGym">Entrar al gimnasio</button>
         </div>
-        <figure class="reveal-art" aria-hidden="true">
-          <div class="reveal-ring"></div>
-          <div class="reveal-sparks" id="sparks"></div>
-          <img src="assets/cutouts/B001.png" alt="" width="512" height="512">
-          <span class="field-label"><i></i> Añadida a tu colección</span>
-        </figure>
       </section>
 
       <section class="battle-screen" data-screen="battle" aria-labelledby="battleTitle" hidden>
         <header class="battle-heading">
-          <div><p class="eyebrow">Gimnasio de muestra</p><h1 id="battleTitle" tabindex="-1">El guardián del Umbral</h1></div>
+          <div><p class="eyebrow">Liga BioNova · Gimnasio de muestra</p><h1 id="battleTitle" tabindex="-1">El guardián del Umbral</h1></div>
           <span id="roundLabel" class="round-label">Turno 1 de 2</span>
         </header>
         <div class="battle-grid">
           <div class="arena">
             <div class="vitals vitals-player">
-              <b>Nimbel</b><span id="playerHealth"></span>
+              <div class="vital-heading"><b>Nimbel</b><small>Aurora</small></div>
               <progress id="playerBar" aria-label="Vida de Nimbel"></progress>
-              <small id="playerEnergy"></small>
+              <div class="vital-values"><small id="playerEnergy"></small><span id="playerHealth"></span></div>
             </div>
             <div class="vitals vitals-enemy">
-              <b>Caelix</b><span id="enemyHealth"></span>
+              <div class="vital-heading"><b>Caelix</b><small>Umbral</small></div>
               <progress id="enemyBar" aria-label="Vida de Caelix"></progress>
+              <div class="vital-values"><small>Rival</small><span id="enemyHealth"></span></div>
             </div>
-            <canvas id="arenaCanvas" role="img" aria-label="Nimbel y Caelix se enfrentan en el estadio del Umbral"></canvas>
+            <canvas id="arenaCanvas" role="img" aria-label="Nimbel y Caelix se enfrentan junto al lago del Umbral"></canvas>
             <div class="arena-impact" id="arenaImpact" aria-hidden="true">
               <div class="impact-ring"></div>
               <span id="impactText"></span>
             </div>
           </div>
           <aside class="turn-panel" aria-labelledby="turnTitle">
-            <div id="coach" class="coach">
-              <img src="assets/ui/iria.webp" alt="" width="52" height="52">
+            <div class="intent" id="rivalIntent">
+              <span class="route-icon" aria-hidden="true">◈</span>
+              <div><small>Movimiento rival</small><b id="intentName"></b></div>
+            </div>
+            <div class="coach">
+              <img src="assets/ui/iria.webp" alt="" width="58" height="58">
               <div><b>Iria</b><small>Guardiana del Umbral</small></div>
             </div>
             <h2 id="turnTitle" tabindex="-1"></h2>
             <p id="turnText" class="turn-text"></p>
-            <div id="answers" class="answers"></div>
-            <p id="feedback" class="feedback" role="status" hidden></p>
-            <div aria-live="polite" class="sr-only" id="combatStatus"></div>
-            <button type="button" id="turnAction" class="primary turn-action"></button>
+            <div class="command-deck">
+              <span class="command-label">Comando del turno</span>
+              <button type="button" id="turnAction" class="command">
+                <span class="command-icon" id="commandIcon" aria-hidden="true"></span>
+                <span class="command-name" id="commandName"></span>
+              </button>
+            </div>
           </aside>
           <p class="battle-log" id="battleLog"></p>
+          <div aria-live="polite" class="sr-only" id="combatStatus"></div>
         </div>
       </section>
 
       <section class="stage finale" data-screen="complete" aria-labelledby="resultTitle" hidden>
-        <div class="final-art" aria-hidden="true"></div>
-        <div class="screen-copy">
+        <div class="display final-display" aria-hidden="true">
+          <div class="scene-caption"><span>Gimnasio del Umbral</span><span>Sello registrado</span></div>
+          <img class="final-sprite" src="assets/bioformas/nimbel.webp" alt="" width="384" height="384">
+          <span class="seal-shape"><span>✦</span></span>
+        </div>
+        <div class="console-panel screen-copy">
           <p class="eyebrow">Sello del Umbral</p>
-          <h1 id="resultTitle" tabindex="-1">¡Gimnasio<br> <em>superado!</em></h1>
-          <p>Capturaste a Nimbel y lo llevaste a la victoria usando tus respuestas.</p>
+          <h1 id="resultTitle" tabindex="-1">¡Gimnasio superado!</h1>
+          <p class="lede">Capturaste a Nimbel y lo llevaste a la victoria usando tus respuestas.</p>
           <p class="final-note">Estamos desarrollando el perfil docente para crear preguntas, activar gimnasios y gestionar cursos desde una cuenta.</p>
           <div class="actions">
             <a class="primary" href="mailto:contacto@gamiaula.cl?subject=BioDex%20para%20mi%20colegio">Conversemos sobre tu colegio</a>
             <button class="ghost" type="button" id="replay">Volver a jugar</button>
           </div>
         </div>
-        <div class="seal-display" aria-hidden="true">
-          <img src="assets/cutouts/B001.png" alt="">
-          <div class="seal-shape"><span>✦</span></div>
-        </div>
       </section>
 
+      <dialog id="questionPanel" class="question-panel" aria-labelledby="questionTitle" aria-describedby="questionContext">
+        <header class="question-header">
+          <p class="eyebrow" id="questionOrder"></p>
+          <button type="button" class="ghost" id="cancelQuestion">Volver al combate</button>
+        </header>
+        <div class="question-body">
+          <h2 id="questionTitle" tabindex="-1"></h2>
+          <p id="questionContext"></p>
+          <div id="answers" class="answers" role="group" aria-label="Opciones de respuesta"></div>
+          <p id="feedback" class="feedback" role="status" hidden></p>
+        </div>
+        <div class="question-actions"><button type="button" id="questionAction" class="primary"></button></div>
+      </dialog>
+    </main>
+
+    <footer class="device-footer">
       <ol class="mission-route" aria-label="Progreso de la misión">
         <li id="routeCapture"><span class="route-dot" aria-hidden="true"></span> Captura<span class="sr-only" id="captureProgress"></span></li>
         <li class="route-line" aria-hidden="true"></li>
         <li id="routeBattle"><span class="route-dot" aria-hidden="true"></span> Gimnasio<span class="sr-only" id="battleProgress"></span></li>
       </ol>
-    </main>
-    <footer class="footer"><span>BioDex, una experiencia de GamiAula</span></footer>
+      <div class="footer-mark"><span>GamiAula</span><i class="grille" aria-hidden="true"></i></div>
+    </footer>
   </div>
 </body>
 </html>
